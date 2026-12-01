@@ -21,12 +21,18 @@ class StreetShape:
 
 
 def _pace_request():
+    """Reserve a provider slot, then sleep outside the lock.
+
+    Holding the lock during sleep serialised every Streamlit session.  The
+    reservation is made inside the lock, while the wait itself is not, so
+    unrelated map requests can still proceed.
+    """
     global _last_start
     with _lock:
         remaining = 1 - (monotonic() - _last_start)
-        if remaining > 0:
-            sleep(remaining)
         _last_start = monotonic()
+    if remaining > 0:
+        sleep(remaining)
 
 
 def fetch_street_shape(stops: tuple[Point, ...], avoid: tuple[Point, ...]) -> StreetShape:
