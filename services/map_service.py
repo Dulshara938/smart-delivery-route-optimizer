@@ -7,11 +7,18 @@ from settings import TILE_URL, TILE_ATTRIBUTION
 
 COLORS = {"Warehouse": "#203f60", "Customer": "#16877e", "Junction": "#b36a18"}
 SYMBOLS = {"Warehouse": "W", "Customer": "C", "Junction": "J"}
+DEFAULT_COLOR = "#8491a3"
+DEFAULT_SYMBOL = "•"
 
 
 def _safe_label(text: str) -> str:
     # Folium may embed popup HTML inside JavaScript template literals.
-    return escape(text).replace("\\", "&#92;").replace("`", "&#96;").replace("$", "&#36;")
+    return escape(str(text)).replace("\\", "&#92;").replace("`", "&#96;").replace("$", "&#36;")
+
+
+def _style(role: str) -> tuple[str, str]:
+    """Return marker styling with a fallback for an unexpected location type."""
+    return COLORS.get(role, DEFAULT_COLOR), SYMBOLS.get(role, DEFAULT_SYMBOL)
 
 
 class _MapNotice(MacroElement):
@@ -78,7 +85,7 @@ def _map(network: Network, path=(), alternative=(), scheduled=(), basemap=True, 
     schedule = {v: i for i, v in enumerate(scheduled, 1)}
     for v, loc in network.locations.items():
         role = loc.location_type
-        color, symbol = COLORS[role], SYMBOLS[role]
+        color, symbol = _style(role)
         if path and v in path:
             color, symbol = "#2664d8", "•"
             if v == path[0]:
