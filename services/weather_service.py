@@ -1,4 +1,8 @@
-"""Fetch local-time weather predictions for the coordinates of one network location."""
+"""Fetch local-time weather predictions for the coordinates of one network location.
+
+The forecast endpoint is configurable through DELIVERY_FORECAST_URL in settings.py,
+matching the OSRM, Valhalla and tile provider configuration.
+"""
 from dataclasses import dataclass
 from datetime import date, datetime
 from math import isfinite
@@ -7,8 +11,8 @@ import requests
 
 from core.checks import ValidationError
 from core.models import Location
+from settings import FORECAST_URL
 
-FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 DAYS = 3
 DAILY = ("weather_code", "temperature_2m_min", "temperature_2m_max", "precipitation_probability_max")
 CONDITIONS = {
@@ -50,6 +54,7 @@ def _number(value):
 
 
 def _condition(code):
+    """Return a readable condition, never raising on an unlisted code."""
     return CONDITIONS.get(_number(code), "Condition unavailable")
 
 
