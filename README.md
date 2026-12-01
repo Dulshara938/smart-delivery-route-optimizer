@@ -1,4 +1,4 @@
-# Smart Delivery Route Optimizer
+# Smart Delivery Route Optimize
 
 A local Streamlit application for the NIBM Programming Data Structures and Algorithms project. Build a weighted road network, find the shortest open route, compare an alternative, and schedule deliveries by priority. The Algorithm Explorer exposes the same Python heap and predecessor updates that produce the route shown on the map.
 
