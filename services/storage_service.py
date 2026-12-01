@@ -8,6 +8,11 @@ from services.validation_service import validate_network
 from settings import MAX_JSON_BYTES, MAX_LOCATIONS, MAX_ROADS
 
 
+def _upload_limit_label() -> str:
+    """Derive the user-facing size hint from the configured byte limit."""
+    return f"{MAX_JSON_BYTES / (1024 * 1024):g} MB"
+
+
 def _unique_fields(pairs):
     result = {}
     for key, value in pairs:
@@ -35,7 +40,7 @@ def _records(rows, model, limit):
 def import_network(json_bytes: bytes) -> Network:
     """Load a complete schema v1 document, rejecting duplicate or malformed records."""
     if not isinstance(json_bytes, bytes) or len(json_bytes) > MAX_JSON_BYTES:
-        raise ValidationError("Upload a JSON file of up to 2 MB.")
+        raise ValidationError(f"Upload a JSON file of up to {_upload_limit_label()}.")
     try:
         data = json.loads(json_bytes.decode("utf-8-sig"), object_pairs_hook=_unique_fields)
     except ValidationError:
